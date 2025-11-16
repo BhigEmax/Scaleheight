@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Payment Confirmed! 🎉</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { 
+      background: linear-gradient(135deg, #134E5E, #71B280);
+      font-family: 'Space Grotesk', sans-serif;
+      color: white;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 1.5rem;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-5">
+  <div class="glass-card p-8 max-w-sm w-full text-center">
+    <div class="w-16 h-16 bg-green-500 rounded-full mx-auto mb-4 flex items-center justify-center animate-pulse">
+      <i class="fas fa-check text-2xl"></i>
+    </div>
+    <h1 class="text-2xl font-bold mb-3">Payment Confirmed!</h1>
+    <p class="mb-6">Hi <span id="userName" class="font-bold"></span>,</p>
+
+    <div id="instruction" class="bg-white/10 p-4 rounded-xl mb-6 text-left text-sm"></div>
+
+    <a id="whatsappBtn" href="#" target="_blank"
+       class="inline-block w-full bg-green-500 text-white font-bold py-4 rounded-xl text-lg hover:bg-green-600 transition transform hover:scale-105 flex items-center justify-center gap-2">
+      <i class="fab fa-whatsapp"></i> MESSAGE BHIG EMAX
+    </a>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const name = params.get('name');
+    const method = params.get('method') || 'transfer';
+    document.getElementById('userName').textContent = name;
+
+    const message = method === 'card' 
+      ? `I paid with card – ${name}`
+      : `I paid by transfer – ${name}`;
+
+    document.getElementById('instruction').innerHTML = `
+      <p class="font-bold mb-1">Next Step:</p>
+      <p class="text-xs opacity-80">${method === 'card' ? 'Message Bhig Emax:' : 'Send proof:'}</p>
+      <p class="mt-2 p-2 bg-white/20 rounded font-mono text-xs">"${message}"</p>
+    `;
+
+    const waLink = `https://wa.me/2348122554624?text=${encodeURIComponent(message)}`;
+    document.getElementById('whatsappBtn').href = waLink;
+  </script>
+</body>
+</html>

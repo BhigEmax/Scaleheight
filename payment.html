@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SCALEHEIGHT – Secure Payment</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://js.paystack.co/v1/inline.js"></script>
+  <style>
+    body { 
+      background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+      font-family: 'Space Grotesk', sans-serif;
+      color: white;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 1.5rem;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-5">
+  <div class="glass-card p-8 max-w-sm w-full text-center">
+    <div class="w-16 h-16 bg-gradient-to-br from-amber-400 to-orange-500 rounded-full mx-auto mb-4 flex items-center justify-center">
+      <i class="fas fa-shield-alt text-2xl"></i>
+    </div>
+    <h1 class="text-2xl font-bold mb-6">Secure Your Spot</h1>
+
+    <div id="userInfo" class="space-y-2 text-sm mb-6 p-4 bg-white/5 rounded-xl"></div>
+
+    <div id="paystackButton"></div>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const name = params.get('name');
+    const phone = params.get('phone');
+    const country = params.get('country');
+    const ref = params.get('ref');
+    const amount = parseInt(params.get('amount')) * 100;
+    const currency = params.get('currency') || 'NGN';
+    const symbol = currency === 'GHS' ? 'GH₵' : currency === 'XAF' ? 'XAF' : '₦';
+
+    document.getElementById('userInfo').innerHTML = `
+      <p><strong>${name}</strong></p>
+      <p class="text-xs opacity-70">${phone}</p>
+      <p class="text-lg font-bold mt-3">${symbol}${params.get('amount')} <span class="text-xs opacity-70">one-time</span></p>
+    `;
+
+    const handler = PaystackPop.setup({
+      key: 'pk_live_d0f0c228a884400b789628709a7f72a27f2d2868',
+      email: `${ref}@scaleheight.com`,
+      amount: amount,
+      currency: currency,
+      ref: ref,
+      metadata: { name, phone, country },
+      callback: function(response) {
+        window.location.href = `thankyou.html?ref=${response.reference}&method=card&name=${encodeURIComponent(name)}&phone=${encodeURIComponent(phone)}`;
+      },
+      onClose: () => alert('Payment cancelled.')
+    });
+
+    setTimeout(() => handler.openIframe(), 800);
+
+    document.getElementById('paystackButton').innerHTML = `
+      <button onclick="handler.openIframe()" class="w-full bg-gradient-to-r from-amber-400 to-orange-500 text-black font-bold py-4 rounded-xl text-lg shadow-lg hover:shadow-amber-400/50 transform hover:scale-105 transition duration-300 mt-6">
+        <i class="fas fa-credit-card mr-2"></i> PAY NOW
+      </button>
+    `;
+  </script>
+</body>
+</html>
